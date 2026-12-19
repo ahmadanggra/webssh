@@ -3368,7 +3368,7 @@ window.i18n.registerLocales({
         "automation.result.connect_timeout": "SSH 连接超时。请检查主机是否可用以及网络访问。",
         "automation.result.connection_failed": "SSH 连接失败。请检查地址、网络策略、支持的身份验证方式，以及（如有要求）后量子密钥交换。",
         "automation.result.run_interrupted": "运行在分派后被中断。再次运行前请检查主机。",
-        "automation.runTotals": "{hosts} 台主机 · {total} 个步骤中有 {confirmed} 个已确认退出码为 0",
+        "automation.runTotals": "{hosts} 台主机 · {total} 个步骤中有 {confirmed} 个已确认成功",
         "automation.stepMetrics": "退出码：{exit} · 耗时：{duration} 秒",
         "automation.diagnostic.unconfirmed": "未确认成功完成。请检查状态和可用的输出。",
         "automation.diagnostic.nonzero_exit": "命令返回了非零退出码。其输出可能说明原因。",

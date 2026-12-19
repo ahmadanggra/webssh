@@ -89,7 +89,7 @@
             const steps = run.targets.flatMap(target => target.steps || []);
             const confirmed = run.status === 'succeeded' && run.targets.length > 0 && steps.length > 0
                 && run.targets.every(target => target.status === 'succeeded' && target.steps?.length > 0)
-                && steps.every(step => step.status === 'succeeded' && step.exit_code === 0);
+                && steps.every(step => window.AutomationTools.stepState(step) === 'succeeded');
             const outcome = confirmed ? 'succeeded' : run.status === 'failed' ? 'failed'
                 : ['unknown', 'succeeded'].includes(run.status) ? 'unknown' : 'other';
             return {id: run.id, name: run.name, created_at: run.created_at, status: run.status,
@@ -1046,7 +1046,7 @@
     const runIcons = {succeeded:'check_circle', failed:'error', unknown:'help', running:'sync', queued:'schedule', cancelled:'cancel', skipped:'remove_circle_outline'};
     const runIcon = state => runIcons[state] || 'radio_button_unchecked';
     const runFilters = {attention:['failed','unknown'], running:['queued','running'], succeeded:['succeeded'], cancelled:['cancelled']};
-    const stepState = step => step.status === 'succeeded' && step.exit_code !== 0 ? 'unknown' : step.status;
+    const stepState = step => window.AutomationTools.stepState(step);
     // The run on display: its step follows the work until a person picks one.
     let shownRun = null, runFilter = '';
     function duration(seconds) {
@@ -1225,7 +1225,7 @@
         runText(title, 'status', 'span', tr(`state.${run.status}`), 'automation-run-status');
         const steps = run.targets.flatMap(target => target.steps);
         runText(heading, 'meta', 'p', [tr(run.schedule_id ? 'scheduledRun' : 'manualRun'), new Date(run.created_at).toLocaleString(window.i18n.getLanguage()), runDuration(run),
-            tr('runTotals', {hosts: run.targets.length, confirmed: steps.filter(step => step.status === 'succeeded' && step.exit_code === 0).length, total: steps.length})].filter(Boolean).join(' · '), 'automation-run-meta');
+            tr('runTotals', {hosts: run.targets.length, confirmed: steps.filter(step => stepState(step) === 'succeeded').length, total: steps.length})].filter(Boolean).join(' · '), 'automation-run-meta');
         const actions = runPart(heading, 'actions', 'div', 'automation-run-actions');
         // After a restart of WebSSH, a step may still run on its host; the server says so while it holds an open job not stopped yet.
         const onHost = run.stoppable === true;

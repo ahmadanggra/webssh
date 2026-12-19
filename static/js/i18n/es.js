@@ -3369,7 +3369,7 @@ window.i18n.registerLocales({
         "automation.result.connect_timeout": "Se agotó el tiempo de la conexión SSH. Comprueba la disponibilidad del host y el acceso a la red.",
         "automation.result.connection_failed": "Falló la conexión SSH. Revisa la dirección, la política de red, la autenticación admitida y, si se exige, el intercambio de claves poscuántico.",
         "automation.result.run_interrupted": "La ejecución se interrumpió después del envío. Inspecciona el host antes de otra ejecución.",
-        "automation.runTotals": "{hosts} hosts · {confirmed} de {total} pasos con código de salida 0 confirmado",
+        "automation.runTotals": "{hosts} hosts · {confirmed} de {total} pasos confirmados como correctos",
         "automation.stepMetrics": "Código de salida: {exit} · Duración: {duration} s",
         "automation.diagnostic.unconfirmed": "No se confirmó que se completara correctamente. Revisa el estado y la salida disponible.",
         "automation.diagnostic.nonzero_exit": "El comando devolvió un código de salida distinto de cero. Su salida puede explicar el motivo.",

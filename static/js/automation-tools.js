@@ -123,6 +123,10 @@
         return target.reason ? [reasonKey(target.reason, errorCodes)] : [];
     }
 
+    // A step counts as succeeded only with exit code 0; a device CLI reports
+    // none, and back at its prompt without a refusal is its confirmed success.
+    const stepState = step => step.status === 'succeeded' && step.exit_code !== 0 && step.execution !== 'cli' ? 'unknown' : step.status;
+
     // Whether a draft says the same as the saved workflow.
     function sameWorkflow(stored, draft) {
         const content = book => JSON.stringify([book.name, book.stop_on_error !== false,
@@ -130,7 +134,7 @@
         return content(stored) === content(draft);
     }
 
-    const api = Object.freeze({sameWorkflow, compareRun, pollPlan, unavailableStateDue, isRunActive, animatePanelEntry, groupSupport, hostOrder, canDeleteRun, targetNotice, POLL});
+    const api = Object.freeze({sameWorkflow, compareRun, pollPlan, unavailableStateDue, isRunActive, animatePanelEntry, groupSupport, hostOrder, canDeleteRun, targetNotice, stepState, POLL});
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (root) root.AutomationTools = api;
 })(typeof window !== 'undefined' ? window : globalThis);

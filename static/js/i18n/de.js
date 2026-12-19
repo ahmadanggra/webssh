@@ -3373,7 +3373,7 @@ window.i18n.registerLocales({
         "automation.result.connect_timeout": "Zeitlimit beim SSH-Verbindungsaufbau. Host und Netzwerkverbindung prüfen.",
         "automation.result.connection_failed": "SSH-Verbindung fehlgeschlagen. Adresse, Netzwerkregeln, unterstützte Anmeldung und, falls verlangt, den Post-Quanten-Schlüsselaustausch prüfen.",
         "automation.result.run_interrupted": "Der Lauf wurde nach der Übergabe unterbrochen. Vor einem weiteren Lauf den Host prüfen.",
-        "automation.runTotals": "{hosts} Hosts · {confirmed} von {total} Schritten mit bestätigtem Exit-Code 0",
+        "automation.runTotals": "{hosts} Hosts · {confirmed} von {total} Schritten als erfolgreich bestätigt",
         "automation.stepMetrics": "Exit-Code: {exit} · Dauer: {duration}s",
         "automation.diagnostic.unconfirmed": "Kein erfolgreicher Abschluss bestätigt. Status und verfügbare Ausgabe prüfen.",
         "automation.diagnostic.nonzero_exit": "Der Befehl hat einen Exit-Code ungleich 0 zurückgegeben. Die Ausgabe kann die Ursache erklären.",

@@ -3374,7 +3374,7 @@ window.i18n.registerLocales({
         "automation.result.connect_timeout": "SSH connection timed out. Check host availability and network access.",
         "automation.result.connection_failed": "SSH connection failed. Check the address, network policy, supported authentication and, if it is required, the post-quantum key exchange.",
         "automation.result.run_interrupted": "The run was interrupted after dispatch. Inspect the host before another run.",
-        "automation.runTotals": "{hosts} hosts · {confirmed} of {total} steps with confirmed exit code 0",
+        "automation.runTotals": "{hosts} hosts · {confirmed} of {total} steps confirmed successful",
         "automation.stepMetrics": "Exit code: {exit} · Duration: {duration}s",
         "automation.diagnostic.unconfirmed": "No successful completion confirmed. Review the status and available output.",
         "automation.diagnostic.nonzero_exit": "The command returned a nonzero exit code. Its output may explain why.",

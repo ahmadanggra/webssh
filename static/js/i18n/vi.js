@@ -3369,7 +3369,7 @@ window.i18n.registerLocales({
         "automation.result.connect_timeout": "Kết nối SSH đã hết thời gian chờ. Kiểm tra tình trạng sẵn sàng của máy chủ và truy cập mạng.",
         "automation.result.connection_failed": "Kết nối SSH thất bại. Kiểm tra địa chỉ, chính sách mạng, phương thức xác thực được hỗ trợ và, nếu được yêu cầu, trao đổi khóa hậu lượng tử.",
         "automation.result.run_interrupted": "Lần chạy bị gián đoạn sau khi gửi lệnh. Hãy kiểm tra máy chủ trước lần chạy khác.",
-        "automation.runTotals": "{hosts} máy chủ · {confirmed} trên {total} bước có mã thoát 0 đã xác nhận",
+        "automation.runTotals": "{hosts} máy chủ · {confirmed} trên {total} bước được xác nhận thành công",
         "automation.stepMetrics": "Mã thoát: {exit} · Thời lượng: {duration}s",
         "automation.diagnostic.unconfirmed": "Chưa xác nhận hoàn tất thành công. Hãy xem trạng thái và đầu ra hiện có.",
         "automation.diagnostic.nonzero_exit": "Lệnh trả về mã thoát khác 0. Đầu ra có thể giải thích lý do.",

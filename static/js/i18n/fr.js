@@ -3369,7 +3369,7 @@ window.i18n.registerLocales({
         "automation.result.connect_timeout": "Délai de connexion SSH dépassé. Vérifiez la disponibilité de l’hôte et l’accès réseau.",
         "automation.result.connection_failed": "Échec de la connexion SSH. Vérifiez l’adresse, la politique réseau, l’authentification prise en charge et, s’il est exigé, l’échange de clés post-quantique.",
         "automation.result.run_interrupted": "L’exécution a été interrompue après l’envoi. Inspectez l’hôte avant une autre exécution.",
-        "automation.runTotals": "{hosts} hôtes · {confirmed} étapes sur {total} avec code de sortie 0 confirmé",
+        "automation.runTotals": "{hosts} hôtes · {confirmed} étapes sur {total} confirmées comme réussies",
         "automation.stepMetrics": "Code de sortie : {exit} · Durée : {duration} s",
         "automation.diagnostic.unconfirmed": "Aucune exécution réussie confirmée. Vérifiez l’état et la sortie disponible.",
         "automation.diagnostic.nonzero_exit": "La commande a renvoyé un code de sortie non nul. Sa sortie peut en expliquer la raison.",

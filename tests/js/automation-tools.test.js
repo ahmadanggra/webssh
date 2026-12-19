@@ -130,3 +130,11 @@ test('a renamed workflow counts as changed, unset defaults do not', () => {
     assert.equal(Tools.sameWorkflow(stored, {...draft, stop_on_error: false}), false);
     assert.equal(Tools.sameWorkflow(stored, {...draft, steps: [{...draft.steps[0], sudo: true}]}), false);
 });
+
+test('a step is confirmed by exit code 0, or by a device CLI back at its prompt', () => {
+    assert.equal(Tools.stepState({status: 'succeeded', exit_code: 0}), 'succeeded');
+    assert.equal(Tools.stepState({status: 'succeeded', exit_code: null}), 'unknown');
+    assert.equal(Tools.stepState({status: 'succeeded', exit_code: null, execution: 'cli'}), 'succeeded');
+    assert.equal(Tools.stepState({status: 'failed', exit_code: null, execution: 'cli'}), 'failed');
+    assert.equal(Tools.stepState({status: 'running'}), 'running');
+});

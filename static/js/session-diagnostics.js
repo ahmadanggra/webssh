@@ -556,7 +556,7 @@
                 row.appendChild(time);
                 const steps = Array.isArray(target.steps) ? target.steps : [];
                 steps.forEach(step => {
-                    const state = step.status === 'succeeded' && step.exit_code !== 0 ? 'unknown' : step.status;
+                    const state = step.status === 'succeeded' && step.exit_code !== 0 && step.execution !== 'cli' ? 'unknown' : step.status;
                     row.appendChild(node('small', `${step.name} · ${at(`state.${state}`, state)} · ${at('stepMetrics', `Exit ${step.exit_code ?? '—'} · ${step.duration ?? '—'}s`, {exit: step.exit_code ?? '—', duration: step.duration ?? '—'})}`));
                 });
                 const link = node('button', at('viewRunLog', 'View full log'), 'btn btn-secondary');
