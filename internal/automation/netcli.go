@@ -85,8 +85,11 @@ var pagerPrompt = regexp.MustCompile(`(?i)(<?-+ ?\(?more\b[^\r\n]*?-*>?|press an
 // cliError matches the lines with which devices refuse a command.
 var cliError = regexp.MustCompile(`(?im)^\s*(?:%\s*)?(?:invalid input|incomplete command|ambiguous command|unknown command|syntax error|error:|% ?error)`)
 
-// escape matches the control sequences devices send (cursor moves, erase).
-var escape = regexp.MustCompile(`\x1b(?:\[[0-9;?]*[ -/]*[@-~]|[@-Z\\-_])`)
+// escape matches the control sequences devices send: CSI (cursor moves,
+// erase, modes), OSC strings (window titles) and the short ESC forms,
+// among them ESC = and ESC > around the output of Arista EOS (keypad
+// mode) and ESC ( B (character sets).
+var escape = regexp.MustCompile(`\x1b(?:\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)?|[ -/]*[0-~])`)
 
 // shellOpener is a connection that starts an interactive session;
 // *client.Conn is one.

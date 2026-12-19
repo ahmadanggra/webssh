@@ -24,6 +24,7 @@ type fakeDevice struct {
 	banner    string
 	pageLines int
 	enterOnly bool // print the first prompt only after Enter
+	keypad    bool // wrap answers in keypad mode switches, as Arista EOS does
 	out       *io.PipeWriter
 	in        *io.PipeReader
 	pending   []string // lines left behind a pager prompt
@@ -45,7 +46,15 @@ func (d *fakeDevice) shell() client.Shell {
 	return d
 }
 
-func (d *fakeDevice) send(s string) { _, _ = d.out.Write([]byte(s)) }
+func (d *fakeDevice) send(s string) {
+	if d.keypad && strings.HasSuffix(s, d.prompt) {
+		if i := strings.Index(s, "\r\n"); i >= 0 {
+			s = s[:i+2] + "\x1b[?1h\x1b=" + s[i+2:]
+		}
+		s = strings.TrimSuffix(s, d.prompt) + "\r\x1b[K\x1b[?1l\x1b>" + d.prompt
+	}
+	_, _ = d.out.Write([]byte(s))
+}
 
 func (d *fakeDevice) Read(p []byte) (int, error) { return d.in.Read(p) }
 
@@ -241,6 +250,19 @@ func TestCLISessionRunsShowCommands(t *testing.T) {
 }
 
 // A device that is silent after login gets an Enter.
+// Arista EOS switches keypad mode around its output (ESC = and ESC >);
+// the prompt after them still ends the command.
+func TestCLISessionKeypadEscapes(t *testing.T) {
+	t.Parallel()
+	d := newFakeDevice()
+	d.keypad, d.prompt = true, "ceos1#"
+	cli := openTestCLI(t, d)
+	out, _, err := cli.run(t.Context(), "show clock", time.Now().Add(5*time.Second), 4096)
+	if want := "ceos1#show clock\n*10:00:00.000 UTC Sat Dec 19 2026\n"; err != nil || string(out) != want {
+		t.Fatalf("show clock: %q %v, want %q", out, err, want)
+	}
+}
+
 func TestCLISessionPromptAfterEnter(t *testing.T) {
 	d := newFakeDevice()
 	d.enterOnly, d.prompt = true, "admin@leaf1>"
@@ -258,6 +280,11 @@ func TestCleanAppliesOverwrites(t *testing.T) {
 		"50%\r100%":          "100%",
 		"x   \r\n":           "x\n",
 		"\x1b[Kline\x07":     "line",
+		"\x1b[?1h\x1b=\rArista\r\n\r\x1b[K\x1b[?1l\x1b>ceos1#": "Arista\nceos1#",
+		"\x1b(Bplain\x1b)0":      "plain",
+		"\x1b]0;ceos1\x07ceos1#": "ceos1#",
+		"\x1b]2;title\x1b\\x":    "x",
+		"\x1b7saved\x1b8":        "saved",
 	} {
 		if got := clean([]byte(in)); got != want {
 			t.Errorf("%q: %q, want %q", in, got, want)
