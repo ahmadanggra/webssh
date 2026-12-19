@@ -114,7 +114,7 @@ depth.
   SSH server PAM MFA and optional Tailscale SSH.
 - Optional persistent remote shells through tmux, and an optional
   [Herdr integration](https://github.com/bifrost0x/webssh/wiki/Herdr-Integration).
-- Broadcast input, terminal search, transcripts and reconnect controls.
+- Broadcast input, terminal search, transcripts, output logs and reconnect controls.
 - Session-aware Files, Commands, Diagnostics, and Notes contexts.
 - **Active Session Monitoring** for supported Linux resource and runtime data.
 - **Expanded Diagnostics** for resource history, processes, systemd services,

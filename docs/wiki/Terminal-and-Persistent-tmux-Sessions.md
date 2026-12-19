@@ -332,6 +332,57 @@ read from the user's own library at that moment. A startup command never runs
 when a persistent tmux session is reattached. A parameterized command set
 asks for its values after connecting.
 
+## Terminal output logs
+
+A saved host can write the output of each of its sessions to a file on the
+server, for example to keep what a router or switch printed during a change.
+Turn on **Log terminal output to a file** under Hosts → host → Edit →
+Advanced Settings. The option needs `TERMINAL_LOG_DIR` (see the
+[configuration reference](Configuration-Reference)); without it the option is
+greyed out, and a host that already has it on shows a notice in the terminal
+and logs nothing.
+
+- Every connection to the host, a reattach to a persistent tmux session
+  included, writes its own file named after the saved host and the server's
+  local start time:
+  `<host>_<YYYYMMDD-HHMMSS>.log`, for example `c8000v_20261219-143005.log`.
+  Characters other than letters, digits, `.`, `-` and `_` become `_`. A second
+  session of the same host in the same second gets `_2`, `_3` and so on; an
+  existing file is never overwritten.
+- The first line of the terminal names the file: `[webssh] Logging output to
+  c8000v_20261219-143005.log`.
+- The file holds plain text. Colours and other escape sequences are removed;
+  carriage returns, backspaces and erase-in-line are applied, so line editing
+  and pager prompts such as `--More--` do not show.
+- A line is written when it ends; the unfinished last line is written when
+  the session ends. Only output is logged. Input appears as far as the remote
+  host echoes it, so passwords typed at a hidden prompt are not logged, but
+  everything the host prints is, including secrets in a configuration listing.
+- Files belong to the WebSSH service user (uid 1000 in the image) with mode
+  `0600`. WebSSH never deletes them; remove or rotate old logs yourself.
+- If the directory cannot be written, the session still opens, the terminal
+  says that nothing is logged, and the server log names the error.
+- A browser refresh or a second tab attached to a running session keeps
+  writing to the same file.
+
+With Docker Compose, mount a directory and set the variable, for example in
+`docker-compose.override.yml`:
+
+```yaml
+services:
+  webssh:
+    environment:
+      - TERMINAL_LOG_DIR=/app/terminal_logs
+    volumes:
+      - ./terminal_logs:/app/terminal_logs
+```
+
+Create `terminal_logs` before the start and give it to uid 1000
+(`mkdir terminal_logs && sudo chown 1000:1000 terminal_logs`).
+
+For a one-off copy of what is on screen, **Save transcript** downloads the
+scrollback of the active terminal in the browser instead.
+
 ## Persistent tmux sessions
 
 ![Diagram: a terminal that keeps running when the laptop closes and continues on a phone, with and without tmux](https://github.com/bifrost0x/webssh/blob/main/docs/media/diagrams/carry-on.png?raw=true)
