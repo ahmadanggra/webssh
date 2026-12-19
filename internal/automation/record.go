@@ -47,7 +47,8 @@ var connectionReasons = []string{"host_key_required", "host_key_changed", "host_
 
 // stepReasons are the reasons of a step (STEP_REASONS).
 var stepReasons = []string{"nonzero_exit", "timeout", "cancelled", "output_limit",
-	"channel_lost", "acknowledgement_lost", "dispatch_failed", "run_interrupted"}
+	"channel_lost", "acknowledgement_lost", "dispatch_failed", "run_interrupted",
+	reasonShowOnly, reasonCLIError}
 
 // Member orders of a record as the Python release creates it. A record
 // read from storage keeps the order it was written in; members added
@@ -69,11 +70,12 @@ var (
 )
 
 // Executions of a step (member "execution"): a job of a mechanism of
-// remotecmd, or "attached" when the host offers none and the step ran in
-// the SSH session as before 3.4.3.
+// remotecmd, "attached" when the host offers none and the step ran in
+// the SSH session as before 3.4.3, or "cli" on a network device
+// (executionCLI).
 const executionAttached = "attached"
 
-var executions = []string{remotecmd.JobSystemd, remotecmd.JobSystemdUser, remotecmd.JobSetsid, executionAttached}
+var executions = []string{remotecmd.JobSystemd, remotecmd.JobSystemdUser, remotecmd.JobSetsid, executionAttached, executionCLI}
 
 // Run is one record of the run history.
 type Run struct {

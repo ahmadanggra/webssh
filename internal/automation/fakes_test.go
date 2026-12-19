@@ -32,6 +32,7 @@ type world struct {
 	dials     []client.Target
 	scripts   []string
 	quota     int
+	cli       Conn // the connection of router.test, a network device (netcli_test.go)
 }
 
 func newWorld() *world {
@@ -122,6 +123,9 @@ func (w *world) Dial(_ context.Context, t client.Target, ix client.Interaction) 
 		return nil, fault.New(fault.AuthFailed, "")
 	}
 	w.dials = append(w.dials, t)
+	if t.Hop.Host == "router.test" && w.cli != nil {
+		return w.cli, nil
+	}
 	return &fakeConn{w: w}, nil
 }
 

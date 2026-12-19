@@ -221,7 +221,8 @@ func (rs *runState) target(i int) outcome {
 			secrets = append(secrets, string(p))
 		}
 	}
-	h := &hostSession{rs: rs, i: i, f: f, password: string(password), routePassword: string(routePassword)}
+	h := &hostSession{rs: rs, i: i, f: f, password: string(password), routePassword: string(routePassword),
+		network: isNetworkDevice(f.Page)}
 	h.conn, err = rs.connect(ctx, i, f, h.password, h.routePassword, false)
 	if err == nil {
 		if h.probeHost() && !rs.exclusive {

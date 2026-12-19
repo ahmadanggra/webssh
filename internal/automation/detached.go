@@ -36,9 +36,13 @@ type hostSession struct {
 	routePassword string
 	conn          Conn
 	probe         remotecmd.Probe
+	network       bool        // a network device: steps run in cli (netcli.go)
+	cli           *cliSession // opened by the first step of a network device
 }
 
 func (h *hostSession) close() {
+	h.cli.close()
+	h.cli = nil
 	if h.conn != nil {
 		_ = h.conn.Close()
 		h.conn = nil
@@ -51,7 +55,7 @@ func (h *hostSession) close() {
 func (h *hostSession) probeHost() bool {
 	h.probe = remotecmd.Probe{User: remotecmd.JobNone, Root: remotecmd.JobNone}
 	s := h.rs.s
-	if !s.o.Detach {
+	if !s.o.Detach || h.network {
 		return false
 	}
 	c, err := remotecmd.JobProbe(s.o.Self)
@@ -131,6 +135,9 @@ func newJobName(runID string, i, k int) string {
 // step runs one step: as a job when the host offers one, otherwise in the
 // session as before.
 func (rs *runState) step(h *hostSession, k int, step Step, secrets []string) StepResult {
+	if h.network {
+		return rs.cliStep(h, step, secrets)
+	}
 	if rs.s.o.Detach && h.conn != nil && h.mechanism(step.Sudo) != remotecmd.JobNone {
 		return rs.detached(h, k, step, secrets)
 	}
