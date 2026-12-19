@@ -53,6 +53,8 @@ known_hosts
 build/
 dist/
 data/
+# Terminal output logs (TERMINAL_LOG_DIR mounted at ./terminal_logs)
+/terminal_logs/
 
 node_modules/
 
