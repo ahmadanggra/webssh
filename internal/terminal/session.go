@@ -46,6 +46,7 @@ type Session struct {
 	// auditUser and auditIP name the opener in SSH_SESSION_CLOSED; empty
 	// for sessions that were never announced as opened (restored, fixtures).
 	auditUser, auditIP string
+	outlog             *outputLog // nil unless the host logs its output
 
 	mu       sync.Mutex
 	info     protocol.SessionInfo
@@ -198,6 +199,7 @@ func (s *Session) publish(data []byte) {
 	s.activity = s.m.now()
 	targets := s.attachmentsLocked()
 	s.mu.Unlock()
+	s.outlog.write(data)
 	for _, a := range targets {
 		frame := protocol.AppendFrame(make([]byte, 0, protocol.HeaderLen+len(data)),
 			protocol.Frame{Kind: protocol.KindOutput, Channel: a.ch, Seq: c.seq, Data: data})
@@ -309,6 +311,7 @@ func (s *Session) terminateIf(cond func() bool, reason string, requester protoco
 	close(s.done)
 	s.m.remove(s)
 	s.release()
+	s.outlog.close()
 	s.auditClosed(reason)
 	ev := protocol.TerminalClosed{SessionID: s.id, Reason: reason}
 	told := map[uint64]bool{}

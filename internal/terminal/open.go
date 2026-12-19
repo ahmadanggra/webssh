@@ -172,6 +172,8 @@ func (m *Manager) open(ctx context.Context, peer protocol.Peer, req protocol.Ter
 	info = withKeyExchange(info, target, o.host)
 	s := m.newSession(p.UserID, sh, info, release)
 	s.opener, s.request, s.tmux, s.host = peer.ID(), req.RequestID, tm, o.host
+	var notice []byte
+	s.outlog, notice = m.openOutputLog(target)
 	if tm != nil {
 		m.recordTmux(s)
 	}
@@ -186,6 +188,7 @@ func (m *Manager) open(ctx context.Context, peer protocol.Peer, req protocol.Ter
 			reason = reasonTailnet
 		}
 		s.auditClosed(reason)
+		s.outlog.close()
 		release()
 		m.spawn(func() { m.finish(s.id, p.UserID, sh, tm, endDiscard) })
 		return protocol.TerminalOpened{}, err
@@ -199,7 +202,7 @@ func (m *Manager) open(ctx context.Context, peer protocol.Peer, req protocol.Ter
 	// Bind before the loops start: nothing is read yet, so the first
 	// output goes live to the channel without a replay.
 	_, attachErr := m.attach(peer, s, req.Ch, 0, true)
-	s.start(nil)
+	s.start(notice)
 	if attachErr != nil {
 		s.terminateAs(reasonClosed, nil, endDiscard)
 		return protocol.TerminalOpened{}, attachErr

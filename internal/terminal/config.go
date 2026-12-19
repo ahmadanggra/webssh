@@ -52,6 +52,9 @@ type Config struct {
 	// possible device-attribute sequence at the end of a read before it
 	// sends it unchanged (20 ms).
 	HoldBack time.Duration
+	// LogDir receives the output logs of hosts with log_output
+	// (TERMINAL_LOG_DIR); empty turns them off.
+	LogDir string
 
 	// clock replaces time.Now in tests.
 	clock func() time.Time
@@ -89,6 +92,7 @@ func FromConfig(t config.Terminal) Config {
 			UserRate: float64(in.UserBytesPerSecond), UserBurst: float64(in.UserBurstBytes),
 		},
 		IdleTimeout: t.SessionTimeout, DetachedTimeout: t.DetachedTimeout,
+		LogDir: t.LogDir,
 	}
 }
 
