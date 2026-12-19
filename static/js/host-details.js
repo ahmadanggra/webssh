@@ -57,6 +57,7 @@
             [t('hostDetails.session', 'Session'), {shell: t('session.modeShell', 'Standard shell'), tmux: 'tmux', herdr: 'Herdr'}[mode]],
             [t('session.postQuantum', 'Post-quantum key exchange'), profile.require_post_quantum === true && t('hostDetails.required', 'Required')],
             [t('connection.legacyAlgorithms', 'Allow legacy SSH algorithms'), profile.legacy_algorithms === true && t('common.yes', 'Yes'), true],
+            [t('connection.logOutput', 'Log terminal output to a file'), profile.log_output === true && t('common.yes', 'Yes'), true],
         ]));
     }
 

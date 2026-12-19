@@ -1736,6 +1736,8 @@ const ProfileManager = {
         if (legacyAlgorithms) legacyAlgorithms.checked = profile?.legacy_algorithms === true;
         const requirePostQuantum = document.getElementById('profileEditorRequirePostQuantum');
         if (requirePostQuantum) requirePostQuantum.checked = profile?.require_post_quantum === true;
+        const logOutput = document.getElementById('profileEditorLogOutput');
+        if (logOutput) logOutput.checked = profile?.log_output === true;
         const runsWebSSH = document.getElementById('profileEditorRunsWebSSH');
         if (runsWebSSH) runsWebSSH.checked = profile?.runs_webssh === true;
 
@@ -1969,6 +1971,8 @@ const ProfileManager = {
         if (legacyAlgorithms) payload.legacy_algorithms = legacyAlgorithms.checked;
         const requirePostQuantum = document.getElementById('profileEditorRequirePostQuantum');
         if (requirePostQuantum) payload.require_post_quantum = requirePostQuantum.checked;
+        const logOutput = document.getElementById('profileEditorLogOutput');
+        if (logOutput) payload.log_output = logOutput.checked;
         const runsWebSSH = document.getElementById('profileEditorRunsWebSSH');
         if (runsWebSSH) payload.runs_webssh = runsWebSSH.checked;
         if (this.editingProfileId) payload.id = this.editingProfileId;

@@ -97,6 +97,7 @@ func (pg *pages) base(r *http.Request, u *signedIn) (httpapi.PageData, *settings
 		OIDCEnabled:              pg.active(ctx, "oidc"),
 		RecoveryCodesEnabled:     pg.active(ctx, "recovery"),
 		HostKeyManagementEnabled: pg.cfg.Features.HostKeyManagement,
+		TerminalLogEnabled:       pg.cfg.Terminal.LogDir != "",
 		LDAPEnabled:              pg.active(ctx, "ldap"),
 		LDAPProviderID:           pg.cfg.LDAP.ProviderID,
 		GitHubAuthEnabled:        pg.github != nil && pg.github.githubActive != nil && pg.github.githubActive(ctx),

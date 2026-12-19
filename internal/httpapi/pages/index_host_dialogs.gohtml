@@ -258,6 +258,17 @@
                         </div>
                         <div class="form-group">
                             <label class="checkbox-label">
+                                <input type="checkbox" id="profileEditorLogOutput" aria-describedby="profileEditorLogOutputHint"{{if not $.TerminalLogEnabled}} disabled{{end}}>
+                                <span data-i18n="connection.logOutput">Log terminal output to a file</span>
+                            </label>
+                            {{if $.TerminalLogEnabled}}
+                            <div id="profileEditorLogOutputHint" class="field-hint" data-i18n="connection.logOutputHint">Each session writes its output as plain text to the terminal log directory of the server, named host_YYYYMMDD-HHMMSS.log. Everything the host prints is kept, passwords and secrets it shows included.</div>
+                            {{else}}
+                            <div id="profileEditorLogOutputHint" class="field-hint" data-i18n="connection.logOutputUnavailable">Not available: the administrator has not set TERMINAL_LOG_DIR.</div>
+                            {{end}}
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
                                 <input type="checkbox" id="profileEditorRunsWebSSH" aria-describedby="profileEditorRunsWebSSHHint">
                                 <span data-i18n="connection.runsWebSSH">This host runs WebSSH</span>
                             </label>
