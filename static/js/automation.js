@@ -1025,7 +1025,7 @@
         if (child.textContent !== text) child.textContent = text;
         return child;
     }
-    const diagnosticReasons = new Set(['nonzero_exit','timeout','cancelled','output_limit','channel_lost','acknowledgement_lost','dispatch_failed','run_interrupted']);
+    const diagnosticReasons = new Set(['nonzero_exit','timeout','cancelled','output_limit','channel_lost','acknowledgement_lost','dispatch_failed','run_interrupted','show_only','cli_error']);
     // How many hosts work at the same time, as the server runs them. With stop on error the first host runs alone (the canary).
     function appendHostOrder(content, review) {
         const {key, count} = window.AutomationTools.hostOrder(review);
@@ -1312,6 +1312,7 @@
         runText(output, 'truncated', 'p', tr('diagnostic.truncated'), 'automation-warning').hidden = !step.output_truncated;
         runText(output, 'recovered', 'p', tr('diagnostic.recovered'), 'automation-hint automation-run-recovered').hidden = step.recovered !== true;
         runText(output, 'attached', 'p', tr('diagnostic.attached'), 'automation-hint').hidden = step.execution !== 'attached';
+        runText(output, 'cli', 'p', tr('diagnostic.cli'), 'automation-hint').hidden = step.execution !== 'cli';
         // An empty stream is named only when the step wrote nothing at all.
         ['stdout','stderr'].forEach(stream => {
             const section = runPart(output, stream, 'section', 'automation-output-stream');
