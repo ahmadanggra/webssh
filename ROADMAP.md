@@ -29,6 +29,26 @@ Prioritize reproducible bugs, compatibility feedback and security updates.
 Security fixes may take a separate patch path; follow [SECURITY.md](SECURITY.md)
 for private vulnerability reporting.
 
+## Next: network device compatibility
+
+Automation and newline-joined command sets on network devices (see
+[Automation](docs/wiki/Automation.md#network-devices)) have been tested on
+Cisco IOS XE (C8000v), Cisco IOL switches and Arista cEOS. Test these next,
+each with a terminal session, a show-only automation workflow and a command set
+joined by new line:
+
+- MikroTik RouterOS, first because it is the easiest to set up.
+- Cisco IOS XR
+- Cisco NX-OS
+- Juniper Junos
+
+Known MikroTik RouterOS 6.48.6 behaviour: the router drops the whole SSH
+connection when WebSSH checks for SFTP (the login user needs the `ftp` policy)
+and again 30 seconds later, when WebSSH sends its first
+`keepalive@openssh.com` request. Plain `ssh` sends neither, so it stays
+connected. Try RouterOS 7 before changing code. If the problem remains, per-host
+options to skip the SFTP check and keepalives are one possible fix.
+
 ## Later: proposals are not promises
 
 Propose a feature with the
