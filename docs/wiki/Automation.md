@@ -77,6 +77,16 @@ Commands run without interactive input. Package upgrades that ask for confirmati
 
 **Execute now** on a saved workflow uses the hosts of its schedules or, without a schedule, the hosts of its last run; a workflow without either opens the editor at the host question. **Change hosts** in the review picks others for this run. With several schedules, each one also has its own **Execute now**. Nothing executes until the existing review and account-verification steps are complete.
 
+## Network devices
+
+Routers and switches (Cisco IOS, IOS XE and similar CLIs) offer no shell to execute a command in, so WebSSH runs their steps in the device's command line instead. A host counts as a network device when its platform icon is Cisco, when the icon is automatic and WebSSH detected a Cisco device, or when its role is set to network.
+
+- WebSSH opens one interactive SSH session per host and run, learns the prompt after the login banner, and sends each line of the step as a command. The step's output is everything the device printed up to its prompt, starting with the prompt and the command. `--More--` pages are answered with a space and removed from the output.
+- Only `show` commands run, as `show` or any abbreviation of it (`sh`, `sho`). Lines starting with `!` or `#` and blank lines are skipped. A step with any other command, or with sudo, does not run at all and is **failed** with reason show_only. Configuration changes are not supported.
+- A device reports no exit code. A step that returned to the prompt without an error from the device (`% Invalid input`, `% Incomplete command`, `% Ambiguous command` and similar) is **succeeded**; with such an error it is **failed** with reason cli_error, and the device's message is in its output. Its details say that the step ran in the device's command line.
+- These steps are never detached: when the connection breaks, the step is **unknown**, and the step's time limit ends it in the SSH session.
+- As on any host, the saved password is redacted from the output. A short password that also occurs in normal output (for example `admin` in "administratively down") is replaced there too.
+
 ## Scheduled execution
 
 Choose **On a schedule** in the editor, then select hourly, daily, weekdays, weekly or monthly. Set the time or day and the IANA timezone. The summary explains the selected cadence; **Review schedule** shows the next execution times calculated by the server. Monthly dates that do not occur in a month are skipped. Advanced schedules remain available through **Custom cron**; existing custom expressions are preserved when reopened. For example, `0 3 * * *` in `Europe/Berlin` means 03:00 daily in that timezone. Review exact commands and hosts and explicitly authorize unattended execution with account reauthentication and host-count confirmation.
