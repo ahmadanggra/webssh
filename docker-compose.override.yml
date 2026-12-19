@@ -1,0 +1,53 @@
+# Local override: WebSSH behind Caddy in the same Compose project
+# (https://<host>:5443 -> reverse_proxy webssh:5000 on network webssh_default).
+
+services:
+  webssh:
+    # Local build of branch log_terminal_output (see README_internal.md).
+    # Remove this line to go back to ghcr.io/bifrost0x/webssh:latest.
+    image: webssh:internal
+    volumes:
+      # Terminal output logs of hosts with "Log terminal output to a file".
+      # The directory must be writable by uid 1000.
+      - ./terminal_logs:/app/terminal_logs
+    # Don't publish 5000 on the host: Caddy reaches webssh:5000 over the
+    # shared network, so nobody can bypass the proxy and spoof X-Forwarded-For.
+    # For local debugging use ["127.0.0.1:5000:5000"] instead of [].
+    ports: !reset []
+    environment:
+      # Must match the exact origin the browser uses (the Caddy site address).
+      - CORS_ORIGINS=https://192.168.50.64:5443
+      - ALLOW_CORS_WILDCARD=false
+      # Caddy terminates TLS, so cookies can be Secure.
+      - SESSION_COOKIE_SECURE=true
+      # One proxy layer (Caddy), and only trust forwarding headers from
+      # the shared Docker network pinned below.
+      - TRUSTED_PROXIES=1
+      - TRUSTED_PROXY_CIDRS=172.39.0.0/16
+      - TERMINAL_LOG_DIR=/app/terminal_logs
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - webssh
+    ports:
+      - "5443:5443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    # Uses the project's default network (webssh_default, below).
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  # Shared by webssh and caddy; named webssh_default.
+  # Pin its subnet so TRUSTED_PROXY_CIDRS stays correct after recreation.
+  default:
+    name: webssh_default
+    ipam:
+      config:
+        - subnet: 172.39.0.0/16

@@ -1,0 +1,9 @@
+{
+    auto_https disable_redirects
+}
+
+# Keep in step with CORS_ORIGINS in docker-compose.override.yml.
+https://localhost:5443 {
+    tls internal
+    reverse_proxy webssh:5000
+}
