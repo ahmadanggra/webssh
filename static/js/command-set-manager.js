@@ -59,7 +59,7 @@ window.CommandSetManager = {
             else if (await this.confirmDiscard()) this.showManagementList();
         });
         ['commandSetNameInput', 'commandSetDescriptionInput', 'commandSetParameterNames',
-            'commandSetUseSudoInput'].forEach(id => {
+            'commandSetUseSudoInput', 'commandSetJoinSelect'].forEach(id => {
             document.getElementById(id)?.addEventListener('input', () => this.renderDraftPreview());
         });
         document.getElementById('commandSetForm')?.addEventListener('submit', event => {
@@ -257,6 +257,8 @@ window.CommandSetManager = {
         if (parameterNames) parameterNames.value = (source?.parameters || []).map(item => item.name).join(', ');
         const sudoInput = document.getElementById('commandSetUseSudoInput');
         if (sudoInput) sudoInput.checked = source ? source.use_sudo === true : false;
+        const joinSelect = document.getElementById('commandSetJoinSelect');
+        if (joinSelect) joinSelect.value = source?.join === 'newline' ? 'newline' : 'and';
         document.getElementById('commandSetEditorTitle').textContent = source
             ? this.t('commandSets.edit', 'Edit command set')
             : this.t('commandSets.create', 'Create command set');
@@ -319,6 +321,7 @@ window.CommandSetManager = {
             description: document.getElementById('commandSetDescriptionInput')?.value || '',
             parameters: document.getElementById('commandSetParameterNames')?.value || '',
             useSudo: document.getElementById('commandSetUseSudoInput')?.checked === true,
+            join: document.getElementById('commandSetJoinSelect')?.value || 'and',
             steps: this.draftSteps,
         });
     },
@@ -426,6 +429,7 @@ window.CommandSetManager = {
                 this.t('commandSets.stepCount', 'Command steps: {count}').replace('{count}', String(commandSet.steps.length)),
                 commandSet.parameters?.length && this.t('commandSets.interactiveOnly', 'Requires manual launch'),
                 commandSet.use_sudo === true && this.t('commandSets.sudoBadge', 'sudo'),
+                commandSet.join === 'newline' && this.t('commandSets.newlineBadge', 'new line'),
             ].filter(Boolean).join(' · ');
             info.append(name, count);
             const icon = document.createElement('span');
@@ -879,6 +883,8 @@ window.CommandSetManager = {
             steps: this.draftSteps.map(step => step.type === 'argv'
                 ? { type: 'argv', argv: step.argv } : { ...step }),
         };
+        // Only a set joined by line sends the member: absent means &&.
+        if (document.getElementById('commandSetJoinSelect')?.value === 'newline') payload.join = 'newline';
         if (this.editingId) payload.id = this.editingId;
         const event = this.convertingProfileId ? 'convert_legacy_command_set' : 'save_command_set';
         const isLegacyConversion = Boolean(this.convertingProfileId);

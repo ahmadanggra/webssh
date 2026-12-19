@@ -153,6 +153,9 @@ func resolveLoaded(set map[string]any, idx commandIndex, forceSudo bool) (string
 		return "", msg
 	}
 	sudo := forceSudo || set["use_sudo"] == true
+	if set["join"] == joinNewline {
+		return normalizeStartup(joinLines(parts, sudo))
+	}
 	resolved, msg := normalizeStartup(chainSteps(parts, sudo))
 	return resolved, msg
 }

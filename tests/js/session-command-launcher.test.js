@@ -736,3 +736,44 @@ test('the insert notice takes the session label literally', () => {
     assert.equal(launcher.insertedMessage(translate, "web$&01 $' $1"),
         "Command inserted into web$&01 $' $1. Press Enter to run it.");
 });
+
+test('a set joined by line is reviewed, then typed with Enter between its lines', async () => {
+    const reviewed = [];
+    const sent = [];
+    const lineSet = {
+        id: 'set-lines', name: 'Capture', description: 'PM', join: 'newline',
+        resolved_command: 'show clock\nshow version | include uptime\nshow ip interface brief',
+        sudo_resolved_command: 'sudo show clock\nsudo show version | include uptime\nsudo show ip interface brief',
+    };
+    const [entry] = launcher.buildLauncherEntries([], [lineSet]);
+    assert.equal(entry.available, true);
+    assert.equal(entry.preview, lineSet.resolved_command);
+    // Joined with &&, the same text stays refused: it would run unreviewed.
+    const [andEntry] = launcher.buildLauncherEntries([], [{ ...lineSet, join: undefined }]);
+    assert.equal(andEntry.unavailableReason, 'multiline');
+    const controller = launcher.createSessionCommandController({
+        getSession: () => ({ connected: true }),
+        getCommandSets: () => [lineSet],
+        emitInput: (id, text) => { sent.push([id, text]); },
+        pasteGuard: {
+            needsReview: text => /[\x00-\x1f]/.test(text),
+            capture: id => ({ id }),
+            review: async (binding, text, send) => { reviewed.push(text); return send(text); },
+        },
+    });
+    assert.equal((await controller.insert('s', 'set', 'set-lines')).ok, true);
+    const typed = 'show clock\rshow version | include uptime\rshow ip interface brief';
+    assert.deepEqual(reviewed, [typed]);
+    assert.deepEqual(sent, [['s', typed]]);
+    // Without the paste guard, line input fails closed.
+    const unguarded = launcher.createSessionCommandController({
+        getSession: () => ({ connected: true }), getCommandSets: () => [lineSet], emitInput: () => true,
+    });
+    const saved = globalThis.TerminalPasteGuard;
+    delete globalThis.TerminalPasteGuard;
+    try {
+        assert.equal((await unguarded.insert('s', 'set', 'set-lines')).ok, false);
+    } finally {
+        if (saved) globalThis.TerminalPasteGuard = saved;
+    }
+});

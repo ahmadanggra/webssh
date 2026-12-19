@@ -111,25 +111,35 @@
         };
     }
 
+    // A set joined by line (network devices) is typed line by line: Enter
+    // after every line but the last, which waits at the prompt like any
+    // inserted command. The paste review shows the lines first.
+    function lineInput(value) {
+        return value.replace(/\r?\n/g, '\r');
+    }
+
     function commandSetEntry(commandSet) {
         const resolved = typeof commandSet?.resolved_command === 'string'
             ? commandSet.resolved_command
             : '';
+        const lines = commandSet?.join === 'newline';
         let unavailableReason = null;
         if (commandSet?.resolution_error) unavailableReason = 'unresolved';
-        else if (hasLineBreak(resolved)) unavailableReason = 'multiline';
+        else if (hasLineBreak(resolved) && !lines) unavailableReason = 'multiline';
         else if (!resolved.trim()) unavailableReason = 'empty';
+        const sudoResolved = typeof commandSet?.sudo_resolved_command === 'string'
+            ? commandSet.sudo_resolved_command
+            : '';
         return {
             type: 'set',
+            lines,
             parameters: Array.isArray(commandSet?.parameters) ? commandSet.parameters : [],
             id: commandSet?.id || '',
             name: commandSet?.name || '',
             description: commandSet?.description || '',
             preview: resolved || commandSet?.resolution_error || '',
-            insertText: resolved,
-            sudoInsertText: typeof commandSet?.sudo_resolved_command === 'string'
-                ? commandSet.sudo_resolved_command
-                : '',
+            insertText: lines ? lineInput(resolved) : resolved,
+            sudoInsertText: lines ? lineInput(sudoResolved) : sudoResolved,
             available: unavailableReason === null,
             unavailableReason,
         };
@@ -237,7 +247,7 @@
                     insertText = reviewed.command;
                     entry = { ...entry, available: true };
                 }
-                if (!entry || !entry.available || !insertText || hasLineBreak(insertText)) {
+                if (!entry || !entry.available || !insertText || (hasLineBreak(insertText) && !entry.lines)) {
                     return { ok: false, reason: entry?.unavailableReason || 'entry-unavailable' };
                 }
 
@@ -814,7 +824,7 @@
                 const insertText = insertTextFor(entry, useSudo);
                 const available = canInsert && entry.available
                     && Boolean(insertText)
-                    && !hasLineBreak(insertText);
+                    && (!hasLineBreak(insertText) || entry.lines === true);
                 const row = document.createElement('article');
                 row.className = `session-command-item command-kind-${entry.type === 'set' ? 'set' : 'command'}`;
                 if (!available) row.classList.add('unavailable');
@@ -833,7 +843,7 @@
                 if (parameterized) preview.className = 'command-parameter-preview';
                 preview.textContent = parameterized
                     ? this.t('commandParameters.reviewHint', 'Resolve a preview, then insert it. Press Enter in the terminal to run.')
-                    : (insertText || entry.preview);
+                    : (entry.lines ? entry.preview : (insertText || entry.preview));
                 const badge = document.createElement('span');
                 badge.className = `command-kind-badge command-kind-${entry.type}`;
                 badge.textContent = this.t(entry.type === 'set' ? 'commands.commandSet' : 'commands.command', entry.type === 'set' ? 'Command set' : 'Command');

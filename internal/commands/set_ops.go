@@ -67,16 +67,21 @@ func (l *Library) DuplicateSet(ctx context.Context, userID int64, setID jsontext
 			}
 			return rawValue(fallback)
 		}
-		result = object(
+		members := []pyjson.Member{
 			member("id", rawString(l.newID())),
 			member("name", rawString(candidate)),
 			member("description", raw("description", description)),
 			member("use_sudo", rawValue(source["use_sudo"] == true)),
+		}
+		if source["join"] == joinNewline {
+			members = append(members, member("join", rawString(joinNewline)))
+		}
+		result = pyjson.Object(append(members,
 			member("steps", raw("steps", steps)),
 			member("parameters", raw("parameters", params)),
 			member("created_at", now),
 			member("updated_at", now),
-		)
+		))
 		dup, _ := decode(result)
 		if err := l.validateSetBytes(dup.(map[string]any), nil); err != nil {
 			return err

@@ -98,7 +98,7 @@ function editorHarness() {
     const timers = new Map();
     let timerId = 0;
     ['commandSetNameInput', 'commandSetDescriptionInput', 'commandSetParameterNames',
-        'commandSetUseSudoInput', 'commandSetEditorTitle', 'commandSetManagementList',
+        'commandSetUseSudoInput', 'commandSetJoinSelect', 'commandSetEditorTitle', 'commandSetManagementList',
         'commandSetSteps', 'commandSetDraftPreview', 'commandSetDraftCount',
         'commandSetEditorView', 'commandSetManagementView', 'commandSetUsageFilter'].forEach(id => elements.set(id, new Element()));
     const requests = [];
@@ -337,4 +337,26 @@ test('argument steps are labelled as arguments instead of free text', () => {
     const header = elements.get('commandSetSteps').children[0].children[0];
     assert.ok(header.textContent.includes('Arguments'));
     assert.equal(header.textContent.includes('Free text'),false);
+});
+
+test('a set joined by line loads, saves and shows its join', () => {
+    const {manager, elements, requests} = editorHarness();
+    manager.commandSets = [{id: 'pm', name: 'PM', join: 'newline', steps: [{type: 'inline', command: 'show clock'}, {type: 'inline', command: 'show version'}]}];
+    const list = elements.get('commandSetManagementList');
+    manager.renderManagementList();
+    assert.ok(list.children[0].textContent.includes('Command steps: 2 · new line'));
+    manager.openBuilder('pm');
+    assert.equal(elements.get('commandSetJoinSelect').value, 'newline');
+    manager.save();
+    assert.equal(requests.at(-1).payload.join, 'newline');
+    requests.at(-1).ack({success: true, command_set: manager.commandSets[0]});
+    // Back to &&: the member is left out, and a new set starts with &&.
+    manager.openBuilder('pm');
+    elements.get('commandSetJoinSelect').value = 'and';
+    assert.equal(manager.hasUnsavedChanges(), true);
+    manager.save();
+    assert.equal('join' in requests.at(-1).payload, false);
+    requests.at(-1).ack({success: true, command_set: {...manager.commandSets[0], join: undefined}});
+    manager.openBuilder();
+    assert.equal(elements.get('commandSetJoinSelect').value, 'and');
 });

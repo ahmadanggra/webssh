@@ -61,7 +61,7 @@
                 type: 'commands.set.resolve', payload: pick('command_set_id', 'values', 'use_sudo'),
             },
             save_command_set: {
-                type: 'commands.set.save', payload: pick('id', 'name', 'description', 'use_sudo', 'parameters', 'steps'),
+                type: 'commands.set.save', payload: pick('id', 'name', 'description', 'use_sudo', 'join', 'parameters', 'steps'),
                 push: [['command_set_saved', a => a]], refresh: 'commands.set.list',
             },
             duplicate_command_set: {

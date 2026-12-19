@@ -13,13 +13,13 @@ import (
 
 // setFields are the members a save replaces; every other stored member
 // is kept (_COMMAND_SET_FIELDS).
-var setFields = []string{"id", "name", "description", "use_sudo", "steps", "created_at", "updated_at", "parameters"}
+var setFields = []string{"id", "name", "description", "use_sudo", "join", "steps", "created_at", "updated_at", "parameters"}
 
 // setPayload is the save request as Python's dict.
 func setPayload(req protocol.CommandSetSave) map[string]any {
 	p := map[string]any{}
 	for name, raw := range map[string]jsontext.Value{"id": req.ID, "name": req.Name, "description": req.Description,
-		"use_sudo": req.UseSudo, "parameters": req.Parameters, "steps": req.Steps} {
+		"use_sudo": req.UseSudo, "join": req.Join, "parameters": req.Parameters, "steps": req.Steps} {
 		if v, ok := decode(raw); ok {
 			p[name] = v
 		}
@@ -33,19 +33,22 @@ type validated struct {
 	name        string
 	description string
 	useSudo     bool
+	newline     bool // join "newline": stored only when set
 	steps       []jsontext.Value
 	parameters  jsontext.Value
 }
 
 func (v validated) members(id jsontext.Value) []pyjson.Member {
-	return []pyjson.Member{
+	members := []pyjson.Member{
 		member("id", id),
 		member("name", rawString(v.name)),
 		member("description", rawString(v.description)),
 		member("use_sudo", rawValue(v.useSudo)),
-		member("steps", pyjson.Array(v.steps)),
-		member("parameters", v.parameters),
 	}
+	if v.newline {
+		members = append(members, member("join", rawString(joinNewline)))
+	}
+	return append(members, member("steps", pyjson.Array(v.steps)), member("parameters", v.parameters))
 }
 
 // validatePayload is _validate_payload against the user's stored sets.
@@ -69,6 +72,10 @@ func (l *Library) validatePayload(p map[string]any, sets []map[string]any, idx c
 		if useSudo, ok = v.(bool); !ok {
 			return validated{}, invalid("Command set sudo option must be a boolean")
 		}
+	}
+	newline, err := joinOption(p["join"])
+	if err != nil {
+		return validated{}, err
 	}
 	id := p["id"]
 	if _, isText := id.(string); id != nil && !isText {
@@ -97,8 +104,11 @@ func (l *Library) validatePayload(p map[string]any, sets []map[string]any, idx c
 	if !isList {
 		return validated{}, invalid("Command parameters must be a list")
 	}
-	out := validated{id: id, name: name, description: pystr.Strip(description), useSudo: useSudo, parameters: rawValue(list)}
+	out := validated{id: id, name: name, description: pystr.Strip(description), useSudo: useSudo, newline: newline, parameters: rawValue(list)}
 	if len(list) > 0 {
+		if newline {
+			return validated{}, invalid(msgJoinParameters)
+		}
 		if msg := checkParameterSet(p); msg != "" {
 			return validated{}, invalid(msg)
 		}

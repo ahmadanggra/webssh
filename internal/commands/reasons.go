@@ -25,4 +25,6 @@ var reasons = map[string]string{
 	msgSetEmpty:       "set_empty",
 	msgSetStartup:     "set_startup_hosts",
 	msgCommandFields:  "command_fields",
+	msgJoinValue:      "set_join",
+	msgJoinParameters: "set_join_parameters",
 }

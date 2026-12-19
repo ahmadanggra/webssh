@@ -90,12 +90,15 @@ type CommandSetResolved struct {
 }
 
 // CommandSetSave creates (without ID) or updates one set
-// (save_command_set).
+// (save_command_set). Join is "newline" for a set whose steps go on
+// separate lines (network devices); absent or "and" joins them with
+// " && ".
 type CommandSetSave struct {
 	ID          jsontext.Value `json:"id"`
 	Name        jsontext.Value `json:"name"`
 	Description jsontext.Value `json:"description"`
 	UseSudo     jsontext.Value `json:"use_sudo"`
+	Join        jsontext.Value `json:"join"`
 	Parameters  jsontext.Value `json:"parameters"`
 	Steps       jsontext.Value `json:"steps"`
 }

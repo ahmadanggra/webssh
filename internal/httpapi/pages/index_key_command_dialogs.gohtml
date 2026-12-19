@@ -130,6 +130,14 @@
                             </label>
                             <p data-i18n="commandSets.useSudoHint">Adds sudo to every non-empty command line. Lines already starting with sudo remain unchanged.</p>
                         </div>
+                        <div class="form-group command-set-join-option">
+                            <label for="commandSetJoinSelect" data-i18n="commandSets.join">Join steps with</label>
+                            <select id="commandSetJoinSelect" class="form-control">
+                                <option value="and" data-i18n="commandSets.joinAnd">&amp;&amp; (Linux): the next step runs only after the previous one succeeded</option>
+                                <option value="newline" data-i18n="commandSets.joinNewline">New line (network devices): each step is sent as its own line</option>
+                            </select>
+                            <p class="field-hint" data-i18n="commandSets.joinNewlineHint">With New line, make the first step turn the pager off (terminal length 0 on Cisco): otherwise a --More-- prompt takes the start of the next line.</p>
+                        </div>
                         <div class="command-set-builder">
                             <details id="commandSetLibraryPicker" class="command-set-library-pane" open>
                                 <summary data-i18n="commands.addStep">Add a step from the library</summary>

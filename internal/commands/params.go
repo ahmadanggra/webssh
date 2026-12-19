@@ -63,6 +63,8 @@ const (
 	msgSetEmpty       = "Command set must contain at least one step"
 	msgSetStartup     = "Remove startup profile references before adding command parameters"
 	msgCommandFields  = "Name, command, and description are required"
+	msgJoinValue      = "Command set join must be \"and\" or \"newline\""
+	msgJoinParameters = "Command sets with parameters join their steps with &&"
 )
 
 // rawParam is one declaration as stored: the members of the object, or

@@ -73,3 +73,11 @@ test('a missing area or an event in two areas stops the load', () => {
         : source));
     assert.throws(() => loadCatalog(twice), /list_keys is in two areas/);
 });
+
+// A set joined by line must reach the server with its join.
+test('saving a command set forwards its join', () => {
+    const save = catalog.REQUESTS.save_command_set;
+    const payload = save.payload({name: 'PM', use_sudo: false, join: 'newline', parameters: [], steps: [], extra: 1});
+    assert.equal(payload.join, 'newline');
+    assert.equal('extra' in payload, false);
+});

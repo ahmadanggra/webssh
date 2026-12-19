@@ -609,6 +609,25 @@ its `<<` operator, so the document stays intact and the next step starts after
 its end line. Reattaching to an existing persistent tmux session does not run them
 again.
 
+**Join steps with** in the set editor chooses how the steps are put together.
+`&&` (Linux) is the default and the behavior described above: a step runs only
+after the one before succeeded. **New line** (network devices) sends each step
+as its own line instead, without `&&`, because routers and switches do not
+understand it; blank lines at the end of a step are dropped and a device CLI
+takes every other line as a command. Such a set shows **new line** in the list.
+Inserted into a terminal, it opens the paste review with every line first; after
+confirmation, each line but the last is sent with Enter, and the last waits at
+the prompt for your Enter, as an inserted `&&` set does. After connecting, all
+lines run. A set with parameters always joins with `&&`. Existing sets keep
+`&&`.
+
+The lines are typed one after the other without waiting for the device. Make
+the first step of such a set turn the pager off (`terminal length 0` on Cisco
+IOS and IOS XE, or your device's equivalent): otherwise a long output stops at
+`--More--`, and that prompt takes the first character of the next line, so
+`show inventory` arrives as `how inventory`. Automation runs on network devices
+answer the pager themselves and do not need it.
+
 Profiles with free-text startup commands from earlier releases keep working.
 They can be converted into a named set; the original startup commands stay
 stored as a fallback.

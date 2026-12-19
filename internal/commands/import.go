@@ -97,6 +97,11 @@ func validStoredSet(rec jsontext.Value) bool {
 			return false
 		}
 	}
+	if x, present := m["join"]; present {
+		if newline, err := joinOption(x); err != nil || (newline && truthy(m["parameters"])) {
+			return false
+		}
+	}
 	return !truthy(m["parameters"]) || checkParameterSet(m) == ""
 }
 
