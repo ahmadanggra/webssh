@@ -268,6 +268,9 @@ type Terminal struct {
 	MaxConnectionsPerUser int
 	Output                OutputLimits
 	Input                 InputLimits
+	// LogDir is TERMINAL_LOG_DIR: the directory that receives the output
+	// of hosts with output logging on. Empty turns the logging off.
+	LogDir string
 }
 
 // OutputLimits are the SSH_OUTPUT_* budgets for unacknowledged output.

@@ -45,6 +45,9 @@ type HostsProfileSave struct {
 	// RequirePostQuantum offers only the hybrid post-quantum key exchange
 	// on every hop of the host, jump host included; a boolean.
 	RequirePostQuantum jsontext.Value `json:"require_post_quantum"`
+	// LogOutput writes the terminal output of the host to a file in
+	// TERMINAL_LOG_DIR; a boolean.
+	LogOutput jsontext.Value `json:"log_output"`
 	// ExpectedUpdatedAt is the updated_at of the host as the editor loaded
 	// it; a string. An update whose stored host has another one is refused
 	// with precondition_failed, so an edit in another window is not lost

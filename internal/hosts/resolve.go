@@ -74,6 +74,7 @@ func resolve(all stores, owner int64, profileID string, variants bool) (client.T
 	useHerdr, _ := p.get("use_herdr")
 	herdr, _ := p.get("herdr")
 	requirePQ, _ := p.get("require_post_quantum")
+	logOutput, _ := p.get("log_output")
 	t := client.Target{
 		Owner:              owner,
 		Hop:                hop,
@@ -86,6 +87,7 @@ func resolve(all stores, owner int64, profileID string, variants bool) (client.T
 			UseHerdr:       string(useHerdr) == "true",
 			StartupCommand: string(mode) != `"none"`,
 			Tailscale:      isTailscale,
+			LogOutput:      string(logOutput) == "true",
 		},
 	}
 	if id, _ := p.str("jump_host_id"); id != "" {

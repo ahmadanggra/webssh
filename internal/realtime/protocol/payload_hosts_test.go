@@ -41,6 +41,8 @@ func TestHostsPayloadMembers(t *testing.T) {
 			"runs_webssh",
 			// the post-quantum key exchange requirement
 			"require_post_quantum",
+			// the terminal output log (TERMINAL_LOG_DIR)
+			"log_output",
 			// the version the editor loaded (stale edit check)
 			"expected_updated_at",
 		}, "save_profile"},

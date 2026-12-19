@@ -272,7 +272,7 @@ func mergeProfile(profiles []record, index int, d draft, p payload, now jsontext
 	if v, _ := existing.get("favorite"); !p.has("favorite") && string(v) == "true" {
 		r.set("favorite", jsonTrue)
 	}
-	for _, field := range []string{"use_tmux", "herdr", "use_herdr", "legacy_algorithms", "runs_webssh", "require_post_quantum"} {
+	for _, field := range []string{"use_tmux", "herdr", "use_herdr", "legacy_algorithms", "runs_webssh", "require_post_quantum", "log_output"} {
 		if !p.has(field) {
 			copyField(field)
 		}

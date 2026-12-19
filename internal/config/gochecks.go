@@ -57,6 +57,11 @@ func goChecks(p *parser, c *Config, lookup LookupFunc) {
 		p.fail(fmt.Errorf("LOCAL_SOURCES_FILE must be an absolute path, got %q", f))
 		return
 	}
+	c.Terminal.LogDir = pystr.Strip(p.raw("TERMINAL_LOG_DIR", ""))
+	if d := c.Terminal.LogDir; d != "" && !strings.HasPrefix(d, "/") {
+		p.fail(fmt.Errorf("TERMINAL_LOG_DIR must be an absolute path, got %q", d))
+		return
+	}
 	c.Listen = parseListen(p, lookup)
 	c.CABundle = caBundle(lookup)
 	usageWarnings(p, c)

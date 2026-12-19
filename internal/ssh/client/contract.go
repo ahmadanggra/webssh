@@ -123,6 +123,9 @@ type Display struct {
 	// Tailscale identity (auth type "tailscale"): Hop.User is the remote
 	// user and the hop has no password or key.
 	Tailscale bool
+	// LogOutput writes the terminal output of the session to a file
+	// (the host's log_output option, internal/terminal/outputlog.go).
+	LogOutput bool
 }
 
 // KeySource returns the signer of a stored SSH key of a user. Provided by
