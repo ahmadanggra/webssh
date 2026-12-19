@@ -145,6 +145,9 @@ type Options struct {
 	// members the record of 3.4.2 has no place for. Nil (the file could
 	// not be opened) turns Detach off and keeps none of them.
 	Jobs *store.DB
+	// LogDir receives the full output of steps on network devices, one
+	// file per host and run (TERMINAL_LOG_DIR); empty writes none.
+	LogDir string
 }
 
 // Service is the automation capability.

@@ -18,8 +18,8 @@ const (
 
 // cliStep runs a step on a network device: every line in turn in the
 // host's CLI session, which is opened on the first step and kept for the
-// next ones.
-func (rs *runState) cliStep(h *hostSession, step Step, secrets []string) StepResult {
+// next ones. With Options.LogDir the full output also goes to a file.
+func (rs *runState) cliStep(h *hostSession, k int, step Step, secrets []string) StepResult {
 	started := rs.s.o.Now()
 	budget := rs.budget.remaining(h.i)
 	var out []byte
@@ -27,6 +27,7 @@ func (rs *runState) cliStep(h *hostSession, step Step, secrets []string) StepRes
 	result := func(status string, reason *string) StepResult {
 		res := shapeResult([2][]byte{out, nil}, [2]bool{over, false}, status, reason, nil, secrets, budget, rs.s.o.Now().Sub(started))
 		res.Execution = executionCLI
+		h.logStep(k, step, res, out, over, secrets)
 		return res
 	}
 	lines, ok := cliCommands(step)
@@ -51,10 +52,16 @@ func (rs *runState) cliStep(h *hostSession, step Step, secrets []string) StepRes
 		}
 		h.cli = cli
 	}
+	// With a log file the full output is read for it; the record keeps
+	// its share (shapeResult).
+	capture := streamBytes
+	if rs.s.o.LogDir != "" {
+		capture = cliLogBytes
+	}
 	deadline := time.Now().Add(time.Duration(step.Timeout) * time.Second)
 	refused := false
 	for _, line := range lines {
-		part, cut, err := h.cli.run(ctx, line, deadline, max(streamBytes-len(out), 0))
+		part, cut, err := h.cli.run(ctx, line, deadline, max(capture-len(out), 0))
 		out, over = append(out, part...), over || cut
 		refused = refused || cliError.Match(part)
 		if err != nil {

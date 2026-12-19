@@ -127,17 +127,11 @@ func runStep(ctx context.Context, on Executor, step Step, cancelled func() bool,
 func shapeResult(raw [2][]byte, over [2]bool, status string, reason *string, exit *int64, secrets []string, budget int, took time.Duration) StepResult {
 	remaining := max(0, min(StepOutputBytes, budget))
 	truncated := over[0] || over[1]
-	plainSecrets := make([]string, len(secrets))
-	for i, s := range secrets {
-		plainSecrets[i] = plainOutput(s)
-	}
 	var encoded [2]string
 	for i := range raw {
-		incomplete := status == StatusUnknown || over[i]
-		decoded, pending := decodeOutput(raw[i], !incomplete)
+		var pending bool
+		encoded[i], pending = redactedStream(raw[i], status == StatusUnknown || over[i], secrets)
 		truncated = truncated || pending
-		value := redactOutput(decoded, secrets, incomplete)
-		encoded[i] = redactOutput(plainOutput(value), plainSecrets, incomplete)
 	}
 	stderrBudget := min(len(encoded[1]), remaining/2)
 	stdoutBudget := min(len(encoded[0]), remaining-stderrBudget)
@@ -146,6 +140,18 @@ func shapeResult(raw [2][]byte, over [2]bool, status string, reason *string, exi
 	truncated = truncated || len(kept[0]) < len(encoded[0]) || len(kept[1]) < len(encoded[1])
 	return StepResult{Status: status, Reason: reason, ExitCode: exit, Duration: durationText(took.Seconds()),
 		Detailed: true, Stdout: kept[0], Stderr: kept[1], Truncated: truncated}
+}
+
+// redactedStream is one output stream decoded, redacted and cleaned as
+// a result keeps it; pending reports bytes left undecoded at its end.
+func redactedStream(raw []byte, incomplete bool, secrets []string) (string, bool) {
+	plainSecrets := make([]string, len(secrets))
+	for i, s := range secrets {
+		plainSecrets[i] = plainOutput(s)
+	}
+	decoded, pending := decodeOutput(raw, !incomplete)
+	value := redactOutput(decoded, secrets, incomplete)
+	return redactOutput(plainOutput(value), plainSecrets, incomplete), pending
 }
 
 // cutUTF8 is value[:n].decode('utf-8', errors='ignore') of the encoded

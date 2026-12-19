@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -38,11 +39,17 @@ type hostSession struct {
 	probe         remotecmd.Probe
 	network       bool        // a network device: steps run in cli (netcli.go)
 	cli           *cliSession // opened by the first step of a network device
+	log           *os.File    // full output of a network device (netcli_log.go)
+	logFailed     bool
 }
 
 func (h *hostSession) close() {
 	h.cli.close()
 	h.cli = nil
+	if h.log != nil {
+		_ = h.log.Close()
+		h.log = nil
+	}
 	if h.conn != nil {
 		_ = h.conn.Close()
 		h.conn = nil
@@ -136,7 +143,7 @@ func newJobName(runID string, i, k int) string {
 // session as before.
 func (rs *runState) step(h *hostSession, k int, step Step, secrets []string) StepResult {
 	if h.network {
-		return rs.cliStep(h, step, secrets)
+		return rs.cliStep(h, k, step, secrets)
 	}
 	if rs.s.o.Detach && h.conn != nil && h.mechanism(step.Sudo) != remotecmd.JobNone {
 		return rs.detached(h, k, step, secrets)

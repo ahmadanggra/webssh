@@ -77,6 +77,15 @@ func (d *fakeDevice) answer(cmd string) {
 		d.send(echo)
 	case "show secret":
 		d.send(echo + "enable password s3cret-pw\r\n" + d.prompt)
+	case "show run":
+		var lines []string
+		for i := 1; i <= 2000; i++ {
+			lines = append(lines, "interface Loopback"+itoa(int64(i))+" description capture line "+itoa(int64(i)))
+		}
+		d.mu.Lock()
+		d.pending = lines
+		d.mu.Unlock()
+		d.page(echo)
 	case "show long":
 		var lines []string
 		for i := 1; i <= 60; i++ {

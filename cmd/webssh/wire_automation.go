@@ -72,6 +72,8 @@ func automationArea() extension {
 				// A run holds the account's data access until its outcome
 				// is stored; a deletion waits for it.
 				DataAccess: sys.accounts.Gate,
+				// Full output of network devices, beside the terminal logs.
+				LogDir: sys.cfg.Terminal.LogDir,
 			})
 			if err != nil {
 				return err

@@ -29,6 +29,7 @@ type world struct {
 	passwords map[string]string // resource id -> secret
 	bindings  map[string]string // resource id -> token
 	enabled   bool
+	logDir    string // Options.LogDir
 	dials     []client.Target
 	scripts   []string
 	quota     int
@@ -192,7 +193,7 @@ func newService(t *testing.T, w *world) (*Service, *principaltest.StepUp) {
 	t.Helper()
 	steps := &principaltest.StepUp{}
 	s, err := New(Options{DB: storetest.Open(t, Schema()), Jobs: storetest.Open(t, JobsSchema()), Records: w, Passwords: w, Keys: w, HostTrust: w,
-		Resolver: w, Dialer: w, Switches: w, Quotas: w, StepUp: steps})
+		Resolver: w, Dialer: w, Switches: w, Quotas: w, StepUp: steps, LogDir: w.logDir})
 	if err != nil {
 		t.Fatal(err)
 	}
