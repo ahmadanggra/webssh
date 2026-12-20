@@ -104,6 +104,33 @@ The log is plain text (no colour codes, pager prompts like `--More--`
 removed), one file per connection, mode `0600`. Nothing is ever deleted
 automatically: clean up old logs yourself.
 
+## Network devices
+
+The `network_cmd_automation` branch also runs **Automation** and **Command
+Sets** on routers and switches. Build the image from that branch to get it
+(step 1, `git checkout network_cmd_automation`). How it works is in
+[docs/wiki/Automation.md](docs/wiki/Automation.md#network-devices).
+
+| Device | Terminal | Automation and command sets |
+|---|---|---|
+| Cisco IOS XE (C8000v) | Tested | Tested |
+| Cisco IOL switch | Tested | Tested |
+| Cisco NX-OS (Nexus 9000v) | Tested | Tested |
+| Cisco IOS XR (XRd) | Tested | Tested |
+| Arista cEOS | Tested | Tested |
+| Others (Juniper Junos, MikroTik RouterOS, Aruba, Ubiquiti, …) | Mostly works | Not tested, may not be supported |
+
+Notes:
+
+- Set the host's **Role** to **Network** unless WebSSH detects it as Cisco.
+- Automation runs `show` commands only.
+- For a command set joined by new line, put `terminal length 0` (or the
+  device's equivalent) first. Otherwise a `--More--` page eats the first
+  character of the next command.
+- MikroTik RouterOS 6.48.6 drops the connection when WebSSH checks for SFTP
+  (give the login user the `ftp` policy) and 30 seconds later on WebSSH's
+  keepalive. See [ROADMAP.md](ROADMAP.md).
+
 ## Rebuild after changes
 
 ```bash

@@ -32,15 +32,19 @@ for private vulnerability reporting.
 ## Next: network device compatibility
 
 Automation and newline-joined command sets on network devices (see
-[Automation](docs/wiki/Automation.md#network-devices)) have been tested on
-Cisco IOS XE (C8000v), Cisco IOL switches and Arista cEOS. Test these next,
-each with a terminal session, a show-only automation workflow and a command set
-joined by new line:
+[Automation](docs/wiki/Automation.md#network-devices)) have been tested on:
 
-- MikroTik RouterOS, first because it is the easiest to set up.
-- Cisco IOS XR
-- Cisco NX-OS
-- Juniper Junos
+- Cisco IOS XE (C8000v)
+- Cisco IOL switches
+- Cisco NX-OS (Nexus 9000v)
+- Cisco IOS XR (XRd)
+- Arista cEOS
+
+Other network devices, such as Juniper Junos, MikroTik RouterOS, Aruba or
+Ubiquiti, have not been tested. A normal terminal session will mostly work, but
+automation and command sets may not be supported. Test each one with a
+terminal session, a show-only automation workflow and a command set joined by
+new line before relying on it.
 
 Known MikroTik RouterOS 6.48.6 behaviour: the router drops the whole SSH
 connection when WebSSH checks for SFTP (the login user needs the `ftp` policy)
