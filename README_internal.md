@@ -111,14 +111,16 @@ Sets** on routers and switches. Build the image from that branch to get it
 (step 1, `git checkout network_cmd_automation`). How it works is in
 [docs/wiki/Automation.md](docs/wiki/Automation.md#network-devices).
 
-| Device | Terminal | Automation and command sets |
-|---|---|---|
-| Cisco IOS XE (C8000v) | Tested | Tested |
-| Cisco IOL switch | Tested | Tested |
-| Cisco NX-OS (Nexus 9000v) | Tested | Tested |
-| Cisco IOS XR (XRd) | Tested | Tested |
-| Arista cEOS | Tested | Tested |
-| Others (Juniper Junos, MikroTik RouterOS, Aruba, Ubiquiti, …) | Mostly works | Not tested, may not be supported |
+| Device | Version | Terminal | Automation and command sets |
+|---|---|---|---|
+| Cisco IOS XE (C8000v) | 17.16.01a | Tested | Tested |
+| Cisco IOL switch | 17.12.01 | Tested | Tested |
+| Cisco NX-OS (Nexus 9300v) | 10.5.2.F | Tested | Tested |
+| Cisco IOS XR (XRd control plane) | 25.2.1 | Tested | Tested |
+| Arista cEOS | 4.34.4M | Tested | Tested |
+| Others (Juniper Junos, MikroTik RouterOS, Aruba, Ubiquiti, …) | | Mostly works | Not tested, may not be supported |
+
+All tested devices ran in containerlab.
 
 Notes:
 

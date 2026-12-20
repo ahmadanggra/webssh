@@ -34,11 +34,11 @@ for private vulnerability reporting.
 Automation and newline-joined command sets on network devices (see
 [Automation](docs/wiki/Automation.md#network-devices)) have been tested on:
 
-- Cisco IOS XE (C8000v)
-- Cisco IOL switches
-- Cisco NX-OS (Nexus 9000v)
-- Cisco IOS XR (XRd)
-- Arista cEOS
+- Cisco IOS XE 17.16.01a (C8000v)
+- Cisco IOL 17.12.01 switch
+- Cisco NX-OS 10.5.2.F (Nexus 9300v)
+- Cisco IOS XR 25.2.1 (XRd control plane)
+- Arista cEOS 4.34.4M
 
 Other network devices, such as Juniper Junos, MikroTik RouterOS, Aruba or
 Ubiquiti, have not been tested. A normal terminal session will mostly work, but
